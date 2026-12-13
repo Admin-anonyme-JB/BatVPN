@@ -86,14 +86,14 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startTunnel(server: ServerConfig) {
-        statusCallback?.invoke("Connexion à \${server.displayName}…", false)
+        statusCallback?.invoke("Connexion à ${server.displayName}…", false)
         vpnExecutor.execute {
             try {
                 val config = BufferedReader(server.file.reader()).use { Config.parse(it) }
                 backend.setState(tunnel, Tunnel.State.UP, config)
-                runOnUiThread { statusCallback?.invoke("Connecté à \${server.displayName}", true) }
+                runOnUiThread { statusCallback?.invoke("Connecté à ${server.displayName}", true) }
             } catch (error: Exception) {
-                runOnUiThread { statusCallback?.invoke("Échec : \${error.message ?: "configuration invalide"}", false) }
+                runOnUiThread { statusCallback?.invoke("Échec : ${error.message ?: "configuration invalide"}", false) }
             }
         }
     }
@@ -105,7 +105,7 @@ class MainActivity : ComponentActivity() {
                 backend.setState(tunnel, Tunnel.State.DOWN, null)
                 runOnUiThread { callback("Déconnecté", false) }
             } catch (error: Exception) {
-                runOnUiThread { callback("Déconnexion impossible : \${error.message}", true) }
+                runOnUiThread { callback("Déconnexion impossible : ${error.message}", true) }
             }
         }
     }
@@ -152,7 +152,7 @@ class MainActivity : ComponentActivity() {
                 val match = Regex("(?:wg-|wireguard_-)([A-Z]{2})-FREE-([0-9]+)", RegexOption.IGNORE_CASE).find(file.name)
                     ?: return@mapNotNull null
                 val info = countryInfo(match.groupValues[1].uppercase())
-                ServerConfig(file.name, "\${info.second} \${match.groupValues[2]}", info.second, info.first, file)
+                ServerConfig(file.name, "${info.second} ${match.groupValues[2]}", info.second, info.first, file)
             }
             ?.sortedWith(compareBy<ServerConfig> { it.countryName }.thenBy { it.displayName })
             ?: emptyList()
@@ -205,10 +205,10 @@ private fun BatVpnApp(activity: MainActivity) {
             try {
                 val result = activity.importArchive(uri)
                 servers = activity.loadServers()
-                message = "\${result.imported} configuration(s) importée(s), \${result.rejected} rejetée(s)"
+                message = "${result.imported} configuration(s) importée(s), ${result.rejected} rejetée(s)"
                 Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
             } catch (error: Exception) {
-                message = "Import impossible : \${error.message}"
+                message = "Import impossible : ${error.message}"
                 Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
             } finally { importing = false }
         }
@@ -256,7 +256,7 @@ private fun BatVpnApp(activity: MainActivity) {
                                 Spacer(Modifier.height(6.dp))
                                 Text(message, color = Muted, fontSize = 12.sp)
                                 Spacer(Modifier.height(16.dp))
-                                Text(selected?.let { "Serveur : \${it.flag} \${it.displayName}" } ?: "Importez l'archive de configurations pour commencer",
+                                Text(selected?.let { "Serveur : ${it.flag} ${it.displayName}" } ?: "Importez l'archive de configurations pour commencer",
                                     color = Muted, fontSize = 11.sp)
                                 Spacer(Modifier.height(18.dp))
                                 Button(onClick = {
@@ -276,7 +276,7 @@ private fun BatVpnApp(activity: MainActivity) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Serveurs importés", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
-                            Text("\${servers.size}", color = Color(0xFFB8A8FF), fontSize = 13.sp)
+                            Text("${servers.size}", color = Color(0xFFB8A8FF), fontSize = 13.sp)
                         }
                         Spacer(Modifier.height(8.dp))
                         OutlinedButton(onClick = openZip, modifier = Modifier.fillMaxWidth()) {
